@@ -221,8 +221,8 @@ class StudyActivity : AppCompatActivity() {
                 android.content.res.ColorStateList.valueOf(0x22FFFFFF),
                 GradientDrawable().apply {
                     colors = intArrayOf(Ui.CARD_SURFACE, Ui.CARD_SURFACE)
-                    cornerRadius = dp(this@StudyActivity, 12).toFloat()
-                    setStroke(dp(this@StudyActivity, 1), color)
+                    cornerRadius = dp(12).toFloat()
+                    setStroke(dp(1), color)
                 },
                 null
             )

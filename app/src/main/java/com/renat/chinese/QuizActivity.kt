@@ -166,12 +166,12 @@ class QuizActivity : AppCompatActivity() {
                     android.content.res.ColorStateList.valueOf(0x22FFFFFF),
                     GradientDrawable().apply {
                         colors = intArrayOf(Ui.CARD_SURFACE, Ui.CARD_SURFACE)
-                        cornerRadius = dp(this@QuizActivity, 12).toFloat()
-                        setStroke(dp(this@QuizActivity, 1), Ui.CARD_STROKE)
+                        cornerRadius = dp(12).toFloat()
+                        setStroke(dp(1), Ui.CARD_STROKE)
                     },
                     null
                 )
-                setOnClickListener { onAnswer(option, button) }
+                setOnClickListener { onAnswer(option, this) }
             }
             optionButtons.add(button)
             optionsContainer.addView(

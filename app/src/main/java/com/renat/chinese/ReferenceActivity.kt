@@ -38,7 +38,7 @@ class ReferenceActivity : AppCompatActivity() {
 
         val scroll = ScrollView(this)
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        scroll.addView(content, ScrollView.LayoutParams(ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT))
+        scroll.addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         buildTonesSection(content)
         buildInitialsSection(content)
@@ -102,17 +102,17 @@ class ReferenceActivity : AppCompatActivity() {
         parent.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
     }
 
-    private fun tipRow(parent: LinearLayout, text: String) {
+    private fun tipRow(parent: LinearLayout, message: String) {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val dot = TextView(this).apply {
-            text = "•"
+            this.text = "•"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setTextColor(Ui.GOLD)
         }
         row.addView(dot, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         val textView = TextView(this).apply {
-            this.text = text
+            this.text = message
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setTextColor(Ui.TEXT_MAIN)
         }
