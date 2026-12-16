@@ -29,6 +29,11 @@
             android:configChanges="orientation|screenSize|keyboardHidden"/>
 
         <activity
+            android:name=".PhraseActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
+
+        <activity
             android:name=".ReferenceActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden"/>

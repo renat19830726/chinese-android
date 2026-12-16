@@ -157,7 +157,7 @@ class QuizActivity : AppCompatActivity() {
         optionButtons.clear()
         for (option in question.options) {
             val button = Button(this).apply {
-                text = option.zh + "   " + option.pinyin
+                text = option.zh
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
                 isAllCaps = false
                 stateListAnimator = null

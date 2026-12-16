@@ -185,6 +185,15 @@ class MainActivity : AppCompatActivity() {
                 quizBtn,
                 LinearLayout.LayoutParams(0, dp(44), 1f).apply { leftMargin = dp(8); topMargin = dp(10) }
             )
+            if (lesson.phrases.isNotEmpty()) {
+                val phrasesBtn = Ui.outlineButton(this, "Фразы")
+                setTextSizeSmall(phrasesBtn)
+                phrasesBtn.setOnClickListener { openPhrases(lesson.id) }
+                buttonRow.addView(
+                    phrasesBtn,
+                    LinearLayout.LayoutParams(0, dp(44), 1f).apply { leftMargin = dp(8); topMargin = dp(10) }
+                )
+            }
             card.addView(buttonRow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         } else {
             val lockNote = TextView(this).apply {
@@ -215,6 +224,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun openQuiz(lessonId: Int) {
         val intent = Intent(this, QuizActivity::class.java)
+        intent.putExtra(EXTRA_LESSON_ID, lessonId)
+        startActivity(intent)
+    }
+
+    private fun openPhrases(lessonId: Int) {
+        val intent = Intent(this, PhraseActivity::class.java)
         intent.putExtra(EXTRA_LESSON_ID, lessonId)
         startActivity(intent)
     }
