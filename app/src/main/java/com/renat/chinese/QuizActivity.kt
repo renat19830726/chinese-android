@@ -223,7 +223,7 @@ class QuizActivity : AppCompatActivity() {
     private fun showResult() {
         val total = questions.size
         val percent = if (total > 0) correctCount * 100 / total else 0
-        ProgressStore.recordBestScore(lessonId, percent)
+        ProgressStore.recordBestScore(lessonId, percent, correctCount, total)
 
         var unlockedNow = false
         if (percent >= 75) {

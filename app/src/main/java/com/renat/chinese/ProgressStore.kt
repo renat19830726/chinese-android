@@ -30,6 +30,7 @@ object ProgressStore {
     private val cards = HashMap<String, CardState>()
     private val unlockedLessons = sortedSetOf(1)
     private val bestScores = HashMap<Int, Int>()
+    private val quizResults = HashMap<Int, IntArray>()
     private var streakCurrent = 0
     private var streakBest = 0
     private var lastStudyDay: String? = null
@@ -76,6 +77,13 @@ object ProgressStore {
             for (key in scoresObj.keys()) {
                 bestScores[key.toInt()] = scoresObj.getInt(key)
             }
+            val quizObj = root.optJSONObject("quizResults") ?: JSONObject()
+            for (key in quizObj.keys()) {
+                val arr = quizObj.optJSONArray(key)
+                if (arr != null && arr.length() >= 2) {
+                    quizResults[key.toInt()] = intArrayOf(arr.getInt(0), arr.getInt(1))
+                }
+            }
             streakCurrent = root.optInt("streakCurrent", 0)
             streakBest = root.optInt("streakBest", 0)
             lastStudyDay = if (root.isNull("lastStudyDay")) null else root.optString("lastStudyDay", null)
@@ -105,6 +113,14 @@ object ProgressStore {
             val scoresObj = JSONObject()
             for ((id, score) in bestScores) scoresObj.put(id.toString(), score)
             root.put("bestScores", scoresObj)
+            val quizObj = JSONObject()
+            for ((id, res) in quizResults) {
+                quizObj.put(
+                    id.toString(),
+                    org.json.JSONArray().apply { put(res[0]); put(res[1]) }
+                )
+            }
+            root.put("quizResults", quizObj)
             root.put("streakCurrent", streakCurrent)
             root.put("streakBest", streakBest)
             root.put("lastStudyDay", lastStudyDay ?: JSONObject.NULL)
@@ -248,10 +264,13 @@ object ProgressStore {
 
     fun bestScore(lessonId: Int): Int = bestScores[lessonId] ?: 0
 
-    fun recordBestScore(lessonId: Int, percent: Int) {
+    fun quizScore(lessonId: Int): IntArray? = quizResults[lessonId]
+
+    fun recordBestScore(lessonId: Int, percent: Int, correct: Int = 0, total: Int = 0) {
         val current = bestScores[lessonId] ?: 0
         if (percent > current) {
             bestScores[lessonId] = percent
+            if (total > 0) quizResults[lessonId] = intArrayOf(correct, total)
             save()
         }
     }
@@ -266,6 +285,7 @@ object ProgressStore {
         unlockedLessons.clear()
         unlockedLessons.add(1)
         bestScores.clear()
+        quizResults.clear()
         streakCurrent = 0
         streakBest = 0
         lastStudyDay = null

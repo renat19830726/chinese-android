@@ -150,7 +150,12 @@ class MainActivity : AppCompatActivity() {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             gravity = Gravity.END
             if (unlocked) {
-                text = "$learned/$total" + if (best > 0) " · тест ${Ui.formatPercent(best)}" else ""
+                val quiz = ProgressStore.quizScore(lesson.id)
+                text = "$learned/$total" + when {
+                    best <= 0 -> ""
+                    quiz != null && quiz.size >= 2 -> " · тест ${quiz[0]}/${quiz[1]}"
+                    else -> " · тест ${Ui.formatPercent(best)}"
+                }
                 setTextColor(Ui.GOLD)
             } else {
                 text = "Закрыто"
