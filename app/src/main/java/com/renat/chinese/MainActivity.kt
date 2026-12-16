@@ -175,6 +175,24 @@ class MainActivity : AppCompatActivity() {
                 }
             )
 
+            val quiz = ProgressStore.quizScore(lesson.id)
+            val testNote = when {
+                best <= 0 -> "тест ещё не пройден"
+                quiz != null && quiz.size >= 2 -> "лучший результат теста ${quiz[0]}/${quiz[1]}"
+                else -> "лучший результат теста ${Ui.formatPercent(best)}"
+            }
+            val noteView = TextView(this).apply {
+                text = "$learned из $total слов выучено повторением · $testNote"
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                setTextColor(Ui.TEXT_DIM)
+            }
+            card.addView(
+                noteView,
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = dp(6)
+                }
+            )
+
             val buttonRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             val studyBtn = Ui.primaryButton(this, "Учить")
             setTextSizeSmall(studyBtn)
@@ -196,6 +214,15 @@ class MainActivity : AppCompatActivity() {
                 phrasesBtn.setOnClickListener { openPhrases(lesson.id) }
                 buttonRow.addView(
                     phrasesBtn,
+                    LinearLayout.LayoutParams(0, dp(44), 1f).apply { leftMargin = dp(8); topMargin = dp(10) }
+                )
+            }
+            if (lesson.drawing) {
+                val drawBtn = Ui.outlineButton(this, "Рисование")
+                setTextSizeSmall(drawBtn)
+                drawBtn.setOnClickListener { openDraw(lesson.id) }
+                buttonRow.addView(
+                    drawBtn,
                     LinearLayout.LayoutParams(0, dp(44), 1f).apply { leftMargin = dp(8); topMargin = dp(10) }
                 )
             }
@@ -235,6 +262,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun openPhrases(lessonId: Int) {
         val intent = Intent(this, PhraseActivity::class.java)
+        intent.putExtra(EXTRA_LESSON_ID, lessonId)
+        startActivity(intent)
+    }
+
+    private fun openDraw(lessonId: Int) {
+        val intent = Intent(this, DrawActivity::class.java)
         intent.putExtra(EXTRA_LESSON_ID, lessonId)
         startActivity(intent)
     }
