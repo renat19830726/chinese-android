@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
 class QuizActivity : AppCompatActivity() {
@@ -38,6 +39,8 @@ class QuizActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var ttsFailed = false
+    private var ttsHintShown = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,6 +76,12 @@ class QuizActivity : AppCompatActivity() {
             typeface = Typeface.DEFAULT_BOLD
         }
         headerRow.addView(titleView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        val hintButton = Ui.outlineButton(this, "Подсказка")
+        hintButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        hintButton.setOnClickListener { questions.getOrNull(index)?.let { speak(it.word.zh) } }
+        headerRow.addView(hintButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)).apply { rightMargin = dp(8) })
+
         progressText = TextView(this).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             setTextColor(Ui.GOLD)
@@ -115,9 +124,21 @@ class QuizActivity : AppCompatActivity() {
         setContentView(root)
 
         tts = TextToSpeech(this) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                tts?.language = java.util.Locale.CHINA
-                ttsReady = true
+            val engine = tts
+            if (status == TextToSpeech.SUCCESS && engine != null) {
+                var result = engine.setLanguage(java.util.Locale.CHINA)
+                if (result < 0) {
+                    result = engine.setLanguage(java.util.Locale.CHINESE)
+                }
+                if (result >= 0) {
+                    ttsReady = true
+                } else {
+                    ttsFailed = true
+                    showTtsHint()
+                }
+            } else {
+                ttsFailed = true
+                showTtsHint()
             }
         }
 
@@ -179,8 +200,6 @@ class QuizActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)).apply { topMargin = dp(8) }
             )
         }
-
-        speak(question.word.zh)
     }
 
     private fun onAnswer(chosen: Word, button: Button) {
@@ -203,8 +222,6 @@ class QuizActivity : AppCompatActivity() {
                 optionButtons[correctIndex].background = tintedButtonBackground(Ui.GREEN)
             }
         }
-
-        speak(question.word.zh)
 
         handler.postDelayed({
             index++
@@ -281,8 +298,21 @@ class QuizActivity : AppCompatActivity() {
     }
 
     private fun speak(text: String) {
-        if (!ttsReady) return
+        if (!ttsReady) {
+            if (ttsFailed) showTtsHint()
+            return
+        }
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "quiz")
+    }
+
+    private fun showTtsHint() {
+        if (ttsHintShown) return
+        ttsHintShown = true
+        Toast.makeText(
+            this,
+            "Китайский голос TTS не найден. Установите китайский язык в настройках синтеза речи",
+            Toast.LENGTH_LONG
+        ).show()
     }
 
     override fun onDestroy() {

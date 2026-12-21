@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
 class StudyActivity : AppCompatActivity() {
@@ -38,6 +39,8 @@ class StudyActivity : AppCompatActivity() {
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var ttsFailed = false
+    private var ttsHintShown = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -190,10 +193,22 @@ class StudyActivity : AppCompatActivity() {
         setContentView(root)
 
         tts = TextToSpeech(this) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                tts?.language = java.util.Locale.CHINA
-                ttsReady = true
-                speakCurrent()
+            val engine = tts
+            if (status == TextToSpeech.SUCCESS && engine != null) {
+                var result = engine.setLanguage(java.util.Locale.CHINA)
+                if (result < 0) {
+                    result = engine.setLanguage(java.util.Locale.CHINESE)
+                }
+                if (result >= 0) {
+                    ttsReady = true
+                    speakCurrent()
+                } else {
+                    ttsFailed = true
+                    showTtsHint()
+                }
+            } else {
+                ttsFailed = true
+                showTtsHint()
             }
         }
 
@@ -316,8 +331,21 @@ class StudyActivity : AppCompatActivity() {
 
     private fun speakCurrent() {
         val word = currentWord() ?: return
-        if (!ttsReady) return
+        if (!ttsReady) {
+            if (ttsFailed) showTtsHint()
+            return
+        }
         tts?.speak(word.zh, TextToSpeech.QUEUE_FLUSH, null, "chinese")
+    }
+
+    private fun showTtsHint() {
+        if (ttsHintShown) return
+        ttsHintShown = true
+        Toast.makeText(
+            this,
+            "Китайский голос TTS не найден. Установите китайский язык в настройках синтеза речи",
+            Toast.LENGTH_LONG
+        ).show()
     }
 
     private fun showCompletion() {

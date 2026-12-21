@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
 class PhraseActivity : AppCompatActivity() {
@@ -40,6 +41,8 @@ class PhraseActivity : AppCompatActivity() {
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var ttsFailed = false
+    private var ttsHintShown = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -154,9 +157,21 @@ class PhraseActivity : AppCompatActivity() {
         setContentView(root)
 
         tts = TextToSpeech(this) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                tts?.language = java.util.Locale.CHINA
-                ttsReady = true
+            val engine = tts
+            if (status == TextToSpeech.SUCCESS && engine != null) {
+                var result = engine.setLanguage(java.util.Locale.CHINA)
+                if (result < 0) {
+                    result = engine.setLanguage(java.util.Locale.CHINESE)
+                }
+                if (result >= 0) {
+                    ttsReady = true
+                } else {
+                    ttsFailed = true
+                    showTtsHint()
+                }
+            } else {
+                ttsFailed = true
+                showTtsHint()
             }
         }
 
@@ -343,8 +358,21 @@ class PhraseActivity : AppCompatActivity() {
     }
 
     private fun speak(text: String) {
-        if (!ttsReady) return
+        if (!ttsReady) {
+            if (ttsFailed) showTtsHint()
+            return
+        }
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "phrase")
+    }
+
+    private fun showTtsHint() {
+        if (ttsHintShown) return
+        ttsHintShown = true
+        Toast.makeText(
+            this,
+            "Китайский голос TTS не найден. Установите китайский язык в настройках синтеза речи",
+            Toast.LENGTH_LONG
+        ).show()
     }
 
     override fun onDestroy() {
